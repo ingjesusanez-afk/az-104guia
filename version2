@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZ-104 · Guía de estudio · Microsoft Azure Administrator</title>
+<style>
+:root{
+  /* schematic / rack-elevation palette */
+  --void:#0a1118;        /* deepest bg */
+  --rack:#0f1a24;        /* rack body */
+  --rail:#16242f;        /* panel face */
+  --rail2:#1c2e3a;       /* raised face */
+  --etch:#243845;        /* hairline / silkscreen lines */
+  --etch-soft:#1a2a35;
+  --ink:#dfeaf2;         /* primary text */
+  --mute:#7c95a8;        /* secondary text */
+  --faint:#566c7d;       /* tertiary */
+  --signal:#4fd1c0;      /* teal — primary signal/accent */
+  --wire:#5aa9ff;        /* blue — connectors */
+  --copper:#e0935f;      /* copper — analogy / physical infra */
+  --amber:#f5b452;       /* warn / exam-trap */
+  --live:#57d98a;        /* verified / pass */
+  --fault:#ff6b7a;       /* deny / wrong */
+  --mono:ui-monospace,'SF Mono','Cascadia Code','JetBrains Mono',Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--void);color:var(--ink);font-family:var(--sans);line-height:1.62;
+  -webkit-font-smoothing:antialiased;font-size:15px;overflow-x:hidden;
+}
+/* faint schematic grid, fixed */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--etch-soft) 1px,transparent 1px),
+    linear-gradient(90deg,var(--etch-soft) 1px,transparent 1px);
+  background-size:48px 48px;opacity:.32;
+}
+/* brighter grid glow only near the very top, layered over the faint one */
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--etch) 1px,transparent 1px),
+    linear-gradient(90deg,var(--etch) 1px,transparent 1px);
+  background-size:48px 48px;opacity:.6;
+  -webkit-mask-image:radial-gradient(ellipse 120% 60% at 50% -5%,#000 0%,transparent 70%);
+          mask-image:radial-gradient(ellipse 120% 60% at 50% -5%,#000 0%,transparent 70%);
+}
+.wrap{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:0 22px 100px}
+
+/* ───────────────────────── HEADER / HERO ───────────────────────── */
+header{padding:58px 0 30px}
+.tag{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--signal);display:flex;align-items:center;gap:11px;margin-bottom:22px;
+}
+.tag::before{content:"";width:26px;height:1px;background:var(--signal);box-shadow:0 0 8px var(--signal)}
+.tag .led{width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 9px var(--live);animation:blink 2.6s ease-in-out infinite}
+@keyframes blink{0%,92%,100%{opacity:1}96%{opacity:.25}}
+h1{font-size:clamp(38px,7.4vw,76px);font-weight:800;letter-spacing:-.035em;line-height:.96}
+h1 .code{
+  font-family:var(--mono);font-weight:700;color:var(--void);
+  background:var(--signal);padding:0 .12em;border-radius:6px;
+  box-shadow:0 0 30px rgba(79,209,192,.35);
+}
+h1 .slash{color:var(--faint);font-weight:300}
+.lede{color:var(--mute);margin-top:20px;max-width:600px;font-size:16px}
+.lede b{color:var(--ink);font-weight:600}
+
+/* exam spec strip — reads like a label plate on equipment */
+.plate{
+  margin-top:34px;border:1px solid var(--etch);border-radius:11px;overflow:hidden;
+  background:linear-gradient(180deg,var(--rail),var(--rack));
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+}
+.plate .cell{padding:15px 18px;border-right:1px solid var(--etch)}
+.plate .cell:last-child{border-right:none}
+.plate .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.plate .v{font-size:15px;font-weight:700;margin-top:5px;color:var(--ink)}
+.plate .v small{display:block;font-weight:400;font-size:12px;color:var(--mute);margin-top:2px;letter-spacing:0}
+
+/* ───────────────────────── DOMAIN MAP (weights) ───────────────────────── */
+.mapwrap{margin-top:30px}
+.mapttl{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+.weightmap{display:flex;flex-direction:column;gap:9px}
+.wrow{display:grid;grid-template-columns:30px 1fr;gap:14px;align-items:center;cursor:pointer;text-decoration:none}
+.wrow .wn{font-family:var(--mono);font-size:13px;color:var(--faint);text-align:right}
+.wbar{position:relative;height:30px;background:var(--rail);border:1px solid var(--etch);border-radius:6px;overflow:hidden}
+.wbar .fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,rgba(79,209,192,.16),rgba(79,209,192,.4));border-right:2px solid var(--signal)}
+.wbar .lbl{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;height:100%;padding:0 13px}
+.wbar .lbl .t{font-size:13.5px;font-weight:600;color:var(--ink)}
+.wbar .lbl .p{font-family:var(--mono);font-size:12px;color:var(--signal);font-weight:700}
+.wrow:hover .wbar{border-color:var(--wire)}
+.wrow:hover .wbar .t{color:var(--wire)}
+
+/* ───────────────────────── STICKY NAV ───────────────────────── */
+nav.dom-nav{
+  position:sticky;top:0;z-index:30;margin:38px -22px 0;padding:11px 22px;
+  background:rgba(10,17,24,.82);backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);
+  border-top:1px solid var(--etch);border-bottom:1px solid var(--etch);
+  display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;
+}
+nav.dom-nav::-webkit-scrollbar{display:none}
+.navbtn{
+  flex:0 0 auto;font-family:var(--mono);font-size:11.5px;color:var(--mute);
+  background:transparent;border:1px solid var(--etch);border-radius:6px;
+  padding:7px 12px;cursor:pointer;white-space:nowrap;transition:.16s;letter-spacing:.02em;
+}
+.navbtn:hover{color:var(--ink);border-color:var(--wire)}
+.navbtn.on{color:var(--void);background:var(--signal);border-color:var(--signal);font-weight:700}
+
+/* ───────────────────────── DOMAIN BLOCK ───────────────────────── */
+.domain{margin-top:64px;scroll-margin-top:70px}
+.dhead{display:flex;align-items:flex-start;gap:20px;border-bottom:1px solid var(--etch);padding-bottom:22px}
+.dnum{
+  font-family:var(--mono);font-size:13px;font-weight:700;color:var(--signal);
+  border:1px solid var(--signal);border-radius:7px;padding:9px 11px;line-height:1;
+  flex:0 0 auto;min-width:54px;text-align:center;
+  background:rgba(79,209,192,.06);
+}
+.dnum small{display:block;font-size:9px;letter-spacing:.18em;color:var(--faint);margin-top:5px;font-weight:400}
+.dmeta{flex:1;min-width:0}
+.dtitle{font-size:clamp(21px,3.2vw,28px);font-weight:750;letter-spacing:-.02em;line-height:1.12}
+.dweight{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--signal);margin-top:9px}
+.dweight .dot{width:5px;height:5px;border-radius:50%;background:var(--signal)}
+
+.analogy{
+  margin-top:20px;background:linear-gradient(180deg,var(--rail2),var(--rail));
+  border:1px solid var(--etch);border-left:3px solid var(--copper);border-radius:9px;
+  padding:14px 17px;font-size:14.5px;color:#f0ddcb;
+}
+.analogy b{
+  color:var(--copper);font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:7px;font-weight:700;
+}
+.analogy b::before{content:"⎓";font-size:14px}
+
+/* objective = a section card, presented like a panel in a rack */
+.obj{
+  background:var(--rail);border:1px solid var(--etch);border-radius:11px;
+  margin-top:16px;overflow:hidden;
+}
+.objhead{
+  padding:14px 18px;display:flex;align-items:center;gap:12px;
+  background:linear-gradient(180deg,var(--rail2),var(--rail));border-bottom:1px solid var(--etch);
+}
+.objhead .ports{display:flex;gap:5px;flex:0 0 auto}
+.objhead .ports i{width:7px;height:7px;border-radius:1.5px;background:var(--etch);display:block}
+.objhead .ports i:first-child{background:var(--signal);box-shadow:0 0 7px rgba(79,209,192,.6)}
+.objhead h3{font-size:15.5px;font-weight:700;letter-spacing:-.01em;flex:1}
+.objhead .ref{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.05em}
+.objbody{padding:4px 18px 16px}
+
+ul.pts{list-style:none}
+ul.pts>li{position:relative;padding:9px 0 9px 24px;font-size:14.5px;border-bottom:1px solid var(--etch-soft);color:var(--ink)}
+ul.pts>li:last-child{border-bottom:none}
+ul.pts>li::before{
+  content:"";position:absolute;left:3px;top:16px;width:8px;height:8px;border-radius:50%;
+  border:1.5px solid var(--wire);background:var(--rack);
+}
+ul.pts b{color:var(--signal);font-weight:650}
+ul.pts code,.kbd{
+  font-family:var(--mono);font-size:12.5px;background:var(--void);color:var(--copper);
+  border:1px solid var(--etch);border-radius:4px;padding:1px 6px;
+}
+
+/* note / exam-trap callout */
+.note{
+  margin-top:15px;border-radius:9px;padding:13px 16px;
+  background:rgba(245,180,82,.06);border:1px solid rgba(245,180,82,.28);
+}
+.note .nlbl{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--amber);font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.note .nlbl::before{content:"△";font-size:12px}
+.note ul{list-style:none}
+.note li{font-size:13.5px;padding:5px 0 5px 18px;position:relative;color:#f3dcb6}
+.note li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;background:var(--amber);border-radius:50%}
+.note li b{color:#ffd98a}
+
+/* verified facts strip inside objective */
+.verified{
+  display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;
+  color:var(--live);letter-spacing:.08em;margin-top:14px;
+}
+.verified::before{content:"✓";font-weight:700}
+
+/* ───────────────────────── QUIZ ───────────────────────── */
+.quiz{margin-top:18px;background:var(--rack);border:1px solid var(--wire);border-radius:11px;overflow:hidden}
+.quizhead{
+  padding:13px 18px;background:rgba(90,169,255,.1);font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--wire);font-weight:700;
+  border-bottom:1px solid var(--etch);display:flex;align-items:center;gap:9px;justify-content:space-between;
+}
+.quizhead .left{display:flex;align-items:center;gap:9px}
+.quizhead .left::before{content:"◇"}
+.quizhead .score{color:var(--mute);font-size:10.5px}
+.q{padding:17px 18px;border-bottom:1px solid var(--etch)}
+.q:last-child{border-bottom:none}
+.qtext{font-weight:650;font-size:14.5px;margin-bottom:12px}
+.qtext .qn{font-family:var(--mono);color:var(--wire);margin-right:8px}
+.opt{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  background:var(--rail);border:1px solid var(--etch);color:var(--ink);border-radius:8px;
+  padding:11px 14px;margin-bottom:8px;cursor:pointer;font-size:14px;font-family:var(--sans);transition:.13s;
+}
+.opt .mk{font-family:var(--mono);font-size:11px;color:var(--faint);flex:0 0 auto;width:16px}
+.opt:hover:not(:disabled){border-color:var(--wire);transform:translateX(2px)}
+.opt.correct{background:rgba(87,217,138,.13);border-color:var(--live);color:#bff3d2}
+.opt.correct .mk{color:var(--live)}
+.opt.wrong{background:rgba(255,107,122,.12);border-color:var(--fault);color:#ffc6cc}
+.opt.wrong .mk{color:var(--fault)}
+.opt:disabled{cursor:default}
+.expl{
+  font-size:13.5px;color:var(--mute);margin-top:10px;padding:12px 14px;background:var(--rail);
+  border-radius:8px;border-left:3px solid var(--signal);display:none;
+}
+.expl.show{display:block}
+.expl b{color:var(--signal)}
+
+/* ───────────────────────── FOOTER ───────────────────────── */
+footer{margin-top:74px;padding-top:26px;border-top:1px solid var(--etch);color:var(--mute);font-size:13px}
+footer .frow{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-start}
+footer b{color:var(--ink)}
+footer .src{font-family:var(--mono);font-size:11px;color:var(--faint);max-width:560px;line-height:1.7}
+footer a{color:var(--wire);text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+/* progress rail */
+#prog{position:fixed;top:0;left:0;height:2px;background:var(--signal);box-shadow:0 0 9px var(--signal);z-index:50;width:0}
+
+@media(max-width:640px){
+  header{padding:42px 0 24px}
+  .plate .cell{border-right:none;border-bottom:1px solid var(--etch)}
+  .dhead{gap:14px}
+  .objhead .ref{display:none}
+  .wbar{height:auto;min-height:34px}
+  .wbar .lbl{padding:7px 11px;gap:8px}
+  .wbar .lbl .t{font-size:12px;line-height:1.25}
+  .wbar .lbl .p{flex:0 0 auto;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .tag .led{animation:none}
+  .opt:hover:not(:disabled){transform:none}
+}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div class="wrap">
+
+<header>
+  <div class="tag"><span class="led"></span>Microsoft Certified · Azure Administrator Associate</div>
+  <h1><span class="code">AZ-104</span> <span class="slash">/</span> guía de estudio</h1>
+  <p class="lede">Las cinco áreas del <b>temario oficial de Microsoft Learn</b> (vigente 17&nbsp;abr&nbsp;2026), en el mismo orden en que se evalúan. Cada objetivo incluye los puntos clave, las trampas típicas del examen y preguntas de práctica. Verificado contra la documentación oficial.</p>
+
+  <div class="plate" id="plate"></div>
+
+  <div class="mapwrap">
+    <div class="mapttl">Peso de cada área en el examen — toca para saltar</div>
+    <div class="weightmap" id="weightmap"></div>
+  </div>
+</header>
+
+<nav class="dom-nav" id="nav"></nav>
+<main id="main"></main>
+
+<footer>
+  <div class="frow">
+    <div>
+      Estructura tomada del <b>skills outline oficial</b> del examen AZ-104 (Microsoft Learn).<br>
+      Contenido verificado contra <a href="https://learn.microsoft.com/azure/" target="_blank" rel="noopener">learn.microsoft.com</a> — la fuente oficial.
+    </div>
+    <div class="src">
+      Vigente: 17 abr 2026 · Aprobado: 700/1000 (puntuación escalada) · ~100 min ·
+      40–60 preguntas. Acceso a Microsoft Learn durante el examen (sin tiempo extra).
+      Renovación anual gratuita. Verifica siempre la versión más reciente del temario.
+    </div>
+  </div>
+</footer>
+
+</div>
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   Contenido AZ-104 — orden y sub-objetivos del temario oficial
+   (Microsoft Learn, skills measured 17 abr 2026). Verificado contra docs.
+   ════════════════════════════════════════════════════════════════════ */
+window.AZ104 = {
+  meta: [
+    {k:"Aprobado", v:"700 / 1000", s:"puntuación escalada"},
+    {k:"Duración",  v:"~100 min", s:"sin descansos"},
+    {k:"Preguntas", v:"40 – 60", s:"opción múltiple · casos · tareas"},
+    {k:"Costo",     v:"US$165", s:"renovación anual gratis"},
+    {k:"Formato",   v:"Open-book", s:"acceso a Learn, sin tiempo extra"}
+  ],
+  domains: [
+    /* ───────────────────────── DOMINIO 1 ───────────────────────── */
+    {
+      id:"d1", n:"01", wpct:62,
+      title:"Gestionar identidades y gobernanza de Azure",
+      weight:"20 – 25%",
+      analogy:"Es el control de acceso del edificio: quién figura en el directorio (Entra ID), qué llave abre cada cuarto (RBAC) y las reglas internas que todos deben cumplir (Policy). Sin esto, nada de lo demás importa.",
+      objectives:[
+        {
+          h:"Usuarios y grupos de Microsoft Entra ID", ref:"1.1",
+          points:[
+            "Crear y gestionar usuarios: <b>Member</b> (interno del tenant) frente a <b>Guest</b> (invitado externo, B2B). Creación manual, masiva (CSV bulk) o sincronizada desde AD on-premises.",
+            "Tipos de grupo: <b>Security</b> (asignar permisos/RBAC, licencias, políticas) y <b>Microsoft 365</b> (colaboración: buzón compartido, SharePoint, Teams).",
+            "Membresía <b>Assigned</b> (manual) o <b>Dynamic</b> (regla por atributos, ej. <code>user.department -eq \"IT\"</code>). La dinámica requiere licencia <b>Entra ID P1</b>.",
+            "Gestionar licencias: asignación <b>directa</b> o <b>basada en grupo</b> (group-based licensing). Aplicar/asignar licencias se hace en el portal de M365; crear usuarios/grupos y roles, en el centro de administración de Entra.",
+            "Usuarios externos (<b>B2B</b>): se invitan por email; el invitado usa su propia identidad de origen y solo recibe acceso a recursos puntuales.",
+            "<b>SSPR</b> (Self-Service Password Reset): permite al usuario resetear su contraseña sin helpdesk. Scope <b>None / Selected / All</b>. Métodos de más a menos seguro: app Authenticator → OATH → email → SMS/llamada → preguntas de seguridad."
+          ],
+          notes:[
+            "En el portal solo puedes habilitar <b>un grupo</b> para SSPR; para abarcar más, usa un grupo (puede ser dinámico) o 'All'.",
+            "Grupos dinámicos NO se pueden anidar; la regla evalúa atributos del usuario o del dispositivo.",
+            "Si asignas P2 a un grupo dinámico, el grupo no consume licencia pero la hereda a cada miembro: si hay más usuarios que licencias, los sobrantes fallan con <code>LicenseAssignmentFailed</code>."
+          ],
+          verified:"Verificado: Plan SSPR · Manage licenses in Entra ID"
+        },
+        {
+          h:"Acceso a recursos de Azure (RBAC)", ref:"1.2",
+          points:[
+            "<b>Azure RBAC</b> controla permisos sobre <b>recursos de Azure</b> (VMs, storage). Los <b>roles de Entra ID</b> controlan Entra, apps y servicios M365. Son sistemas separados y por defecto NO se solapan.",
+            "Roles integrados clave: <b>Owner</b> (todo + asignar acceso), <b>Contributor</b> (todo MENOS asignar acceso), <b>Reader</b> (solo lectura), <b>User Access Administrator</b> (solo gestionar acceso).",
+            "Asignar a distintos ámbitos, que se heredan hacia abajo: <b>Management Group → Subscription → Resource Group → Resource</b>.",
+            "Interpretar asignaciones: una definición de rol tiene <b>Actions</b>, <b>NotActions</b>, <b>DataActions</b>, <b>NotDataActions</b>. Permiso efectivo = Actions − NotActions.",
+            "<b>RBAC es aditivo</b>: el permiso es la suma de todas las asignaciones. Si otro rol concede lo que un NotActions restaba, el usuario recupera el acceso.",
+            "<b>Deny assignments</b>: bloquean acciones aunque un rol las permita; se evalúan primero y prevalecen. Las crea Azure (Blueprints, Managed Apps)."
+          ],
+          notes:[
+            "NotActions NO es un 'deny': solo resta permisos de ESE rol. Para un bloqueo absoluto necesitas un <b>deny assignment</b>.",
+            "Para asignar roles necesitas <code>Microsoft.Authorization/roleAssignments/write</code> → Owner o User Access Administrator.",
+            "Un Global Admin de Entra NO tiene acceso a recursos de Azure hasta que 'eleva acceso' (toma User Access Administrator en todas las suscripciones)."
+          ],
+          verified:"Verificado: Azure role definitions (NotActions vs deny assignments)"
+        },
+        {
+          h:"Suscripciones y gobernanza", ref:"1.3",
+          points:[
+            "<b>Azure Policy</b>: impone reglas sobre el estado de los recursos. Efectos: <b>Deny</b> (bloquea), <b>Audit</b> (solo reporta), <b>Append</b> (agrega propiedades que no son tags), <b>Modify</b> (agrega/quita tags y remedia recursos existentes), <b>DeployIfNotExists</b> (despliega un recurso que falta). Se agrupan en <b>Initiatives</b>.",
+            "<b>Resource locks</b>: <b>CanNotDelete</b> (lees y modificas, no borras) y <b>ReadOnly</b> (solo lees). Se heredan al ámbito inferior; el más restrictivo gana.",
+            "<b>Tags</b>: pares clave-valor para organización y costos. NO se heredan automáticamente — para forzar la herencia usa una Policy con efecto <b>Modify</b>.",
+            "<b>Resource groups</b>: contenedor lógico; mover recursos entre RG/suscripciones; un recurso vive en un solo RG a la vez.",
+            "<b>Gestionar suscripciones</b>: cada suscripción está ligada a un tenant de Entra ID; puedes transferirla a otra cuenta de facturación, cambiarla de directorio (Switch/Change Directory) y aplicarle Policy, RBAC y budgets a nivel de suscripción.",
+            "<b>Management Groups</b>: contenedores sobre suscripciones para aplicar Policy y RBAC a escala. La raíz es el Tenant Root Group.",
+            "<b>Costos</b>: Budgets (presupuestos + alertas por % de gasto), Cost analysis y <b>Azure Advisor</b> (recomendaciones de ahorro, seguridad y rendimiento)."
+          ],
+          notes:[
+            "Para <b>tags</b> usa el efecto <b>Modify</b>, no Append: Append no remedia recursos que ya existen, Modify sí (vía remediation task; requiere identidad administrada).",
+            "Orden de evaluación de efectos: disabled → append/modify → deny → audit → auditIfNotExists → deployIfNotExists.",
+            "Un lock ReadOnly puede impedir operaciones que parecen lectura pero internamente escriben (ej. listar claves de storage)."
+          ],
+          verified:"Verificado: Azure Policy effects · Tag policies (Modify) · Lock resources"
+        }
+      ],
+      questions:[
+        {q:"Necesitas que un usuario gestione el acceso de otros en un grupo de recursos, pero SIN poder crear ni borrar recursos. ¿Qué rol asignas?",
+         opts:["Owner","Contributor","User Access Administrator","Reader"],a:2,
+         why:"User Access Administrator gestiona únicamente asignaciones de acceso. Owner además crearía/borraría; Contributor no puede asignar acceso; Reader no puede nada de eso."},
+        {q:"Un rol tiene una acción en NotActions, pero el usuario tiene OTRO rol que sí la permite. ¿Puede ejecutarla?",
+         opts:["No, NotActions la bloquea siempre","Sí, porque NotActions solo resta de ese rol","Solo si es Global Admin","Solo con un deny assignment"],a:1,
+         why:"NotActions no es un deny: solo excluye permisos de ESE rol. Como RBAC es aditivo, si otra asignación concede la acción, el usuario la conserva. Para bloquear de forma absoluta se usa un deny assignment."},
+        {q:"Quieres que todos los recursos hereden automáticamente un tag de su grupo de recursos. ¿Qué efecto de Azure Policy usas?",
+         opts:["Append","Audit","Modify","Deny"],a:2,
+         why:"Modify agrega/reemplaza tags y, mediante una remediation task, corrige recursos ya existentes. Append no remedia lo que ya existe; Audit solo reporta; Deny bloquea."}
+      ]
+    },
+
+    /* ───────────────────────── DOMINIO 2 ───────────────────────── */
+    {
+      id:"d2", n:"02", wpct:48,
+      title:"Implementar y gestionar almacenamiento",
+      weight:"15 – 20%",
+      analogy:"El storage account es el cuarto de discos: decides quién tiene llave (SAS / RBAC), cuántas copias guardas y dónde (redundancia), y en qué estante caliente o frío va cada cosa (tiers).",
+      objectives:[
+        {
+          h:"Acceso al almacenamiento", ref:"2.1",
+          points:[
+            "<b>Storage firewalls + redes virtuales</b>: limitan el acceso por IP o por VNet (service endpoints / private endpoints).",
+            "<b>SAS (Shared Access Signature)</b>: token con permisos acotados en tiempo y alcance. Tipos: <b>User delegation</b> (firmado con Entra, el más seguro, solo Blob), <b>Service</b> (un servicio) y <b>Account</b> (varios servicios).",
+            "<b>Stored access policies</b>: permiten revocar o modificar un SAS de servicio sin regenerar las claves de la cuenta.",
+            "<b>Access keys</b>: dos claves (key1/key2) para rotación sin downtime. Dan acceso total → preferir SAS o RBAC con roles de datos.",
+            "<b>Acceso por identidad para Azure Files</b>: autenticación con Entra ID / AD DS en lugar de claves; permisos por RBAC a nivel de share + NTFS a nivel de carpeta."
+          ],
+          notes:[
+            "Para revocar un SAS de servicio al instante: asócialo a una <b>stored access policy</b> y bórrala. Sin policy, solo se revoca regenerando la access key — lo que invalida TODOS los SAS firmados con esa clave.",
+            "Roles de datos recomendados en vez de Contributor genérico: Storage Blob Data Reader / Contributor / Owner."
+          ],
+          verified:"Verificado: Grant limited access with SAS · Authorize with Entra ID"
+        },
+        {
+          h:"Cuentas de almacenamiento y redundancia", ref:"2.2",
+          points:[
+            "<b>Redundancia local</b>: <b>LRS</b> (3 copias en 1 datacenter) y <b>ZRS</b> (3 zonas de disponibilidad de la región).",
+            "<b>Redundancia geográfica</b>: <b>GRS</b> (LRS + copia asíncrona en la región pareja) y <b>GZRS</b> (ZRS + región pareja). Las variantes <b>RA-</b> (Read Access) permiten lectura en la región secundaria.",
+            "<b>Object replication</b>: copia blobs entre una cuenta origen y una destino; requiere versioning + change feed.",
+            "<b>Cifrado</b>: SSE activo por defecto con claves administradas por Microsoft (MMK). Opción <b>CMK</b> (clave propia en Key Vault) e <b>infrastructure encryption</b> (doble cifrado).",
+            "<b>Herramientas</b>: <b>Storage Explorer</b> (GUI multiplataforma) y <b>AzCopy</b> (CLI para transferencia masiva)."
+          ],
+          notes:[
+            "GRS NO da lectura en el secundario salvo que sea <b>RA-GRS</b>. GZRS = protege contra caída de zona Y de región.",
+            "No todas las regiones tienen zonas de disponibilidad → ZRS/GZRS no está disponible en todas partes.",
+            "Cambiar el tipo de cuenta de Standard a Premium NO es in-situ: hay que crear cuenta nueva y migrar (AzCopy/Storage Explorer)."
+          ],
+          verified:"Verificado: Storage redundancy · Object replication · SSE"
+        },
+        {
+          h:"Azure Files y Azure Blob Storage", ref:"2.3",
+          points:[
+            "<b>Tipos de blob</b>: <b>Block</b> (datos generales), <b>Append</b> (logs, solo añade al final) y <b>Page</b> (acceso aleatorio, VHD de discos).",
+            "<b>Tiers de Blob</b>: <b>Hot</b> (acceso frecuente), <b>Cool</b> (≥30 días), <b>Cold</b> (≥90 días), <b>Archive</b> (≥180 días, offline, requiere rehidratación). Al enfriar baja el costo de almacenar y sube el de acceder.",
+            "<b>Lifecycle management</b>: reglas automáticas para mover blobs entre tiers o eliminarlos según antigüedad o último acceso.",
+            "<b>Soft delete</b>: recupera blobs, contenedores y archivos borrados dentro de un periodo de retención.",
+            "<b>Blob versioning</b>: mantiene versiones anteriores de un blob automáticamente.",
+            "<b>Azure Files</b>: shares SMB (puerto TCP <b>445</b>) o NFS; <b>snapshots</b> de solo lectura puntuales; soft delete; Azure File Sync para escenarios híbridos (caché on-premises)."
+          ],
+          notes:[
+            "El <b>access tier</b> solo se establece en <b>block blobs</b>, no en append ni page.",
+            "Archive es por blob, NO por cuenta, y está offline: rehidratar a un tier online puede tardar horas.",
+            "Enfriar un blob y volver a calentarlo pronto puede costar más por cargos de eliminación temprana (prorrateados)."
+          ],
+          verified:"Verificado: Access tiers (hot/cool/cold/archive) · Soft delete · Blob versioning"
+        }
+      ],
+      questions:[
+        {q:"Necesitas máxima resiliencia: sobrevivir a la caída de una zona Y a la pérdida total de una región. ¿Qué redundancia eliges?",
+         opts:["LRS","ZRS","GRS","GZRS"],a:3,
+         why:"GZRS combina ZRS (3 zonas en la región primaria) con replicación geográfica a la región pareja. LRS/ZRS no cubren pérdida de región; GRS no protege contra caída de zona en la primaria."},
+        {q:"Quieres poder revocar un SAS de servicio inmediatamente sin afectar a los demás tokens. ¿Qué usas?",
+         opts:["Regenerar key1","Una stored access policy","Un account SAS","Borrar el contenedor"],a:1,
+         why:"Asociar el SAS a una stored access policy permite revocarlo borrando la policy, sin tocar las access keys (que invalidarían TODOS los SAS firmados con esa clave)."},
+        {q:"Datos de auditoría que casi nunca se leen pero deben conservarse 5 años al menor costo de almacenamiento. ¿Qué tier?",
+         opts:["Hot","Cool","Archive","Premium"],a:2,
+         why:"Archive ofrece el menor costo de almacenamiento (mínimo 180 días). Está offline, así que leerlo requiere rehidratación de horas — aceptable para datos de retención de largo plazo."}
+      ]
+    },
+
+    /* ───────────────────────── DOMINIO 3 ───────────────────────── */
+    {
+      id:"d3", n:"03", wpct:62,
+      title:"Desplegar y gestionar recursos de cómputo",
+      weight:"20 – 25%",
+      analogy:"La sala de máquinas: defines los servidores en planos repetibles (ARM/Bicep), levantas las VMs y decides cuántas y dónde para que no se caigan (zonas/sets), y eliges entre administrar tú (VM) o que Azure lo haga (App Service / contenedores).",
+      objectives:[
+        {
+          h:"Automatizar despliegues con ARM templates o Bicep", ref:"3.1",
+          points:[
+            "<b>Plantillas ARM</b>: archivos JSON declarativos que describen los recursos a desplegar. <b>Bicep</b>: lenguaje declarativo específico de Azure, más legible, que se <b>transpila</b> a JSON ARM.",
+            "Interpretar una plantilla ARM o un archivo Bicep (parámetros, variables, recursos, outputs).",
+            "Modificar una plantilla ARM existente o un archivo Bicep existente.",
+            "Desplegar recursos con una plantilla ARM o Bicep. Modos: <b>Incremental</b> (default, conserva lo no incluido) y <b>Complete</b> (elimina del RG lo que no esté en la plantilla).",
+            "Exportar un despliegue como plantilla ARM, o convertir ARM → Bicep con <code>bicep decompile</code> (y ver el JSON con <code>bicep build</code>)."
+          ],
+          notes:[
+            "Bicep NO guarda estado (a diferencia de Terraform) y usa despliegue incremental; no comparten módulos: Bicep es solo Azure, Terraform es multi-nube.",
+            "Mnemónico: <code>decompile</code> = ARM → Bicep · <code>build</code> = Bicep → ARM JSON."
+          ],
+          verified:"Verificado: What is Bicep · Deployment modes · Comparing Terraform and Bicep"
+        },
+        {
+          h:"Crear y configurar máquinas virtuales", ref:"3.2",
+          points:[
+            "Crear una VM (portal, CLI, PowerShell, plantilla); cloud-init / custom data para preconfigurarla.",
+            "Configurar <b>encryption at host</b>: cifra los datos en el host que aloja la VM, de extremo a extremo, antes de llegar al storage.",
+            "<b>Mover una VM</b> a otro grupo de recursos, otra suscripción u otra región (Azure Resource Mover).",
+            "Gestionar <b>tamaños</b> de VM (scale up/down cambiando el SKU) y <b>discos administrados</b> (Standard HDD → Standard SSD → Premium SSD; cambio de tier casi instantáneo, VM detenida para discos de SO).",
+            "Desplegar a <b>availability zones</b> (zonas físicas separadas, SLA 99.99% con 2+ VMs) y <b>availability sets</b> (fault/update domains, SLA 99.95%).",
+            "Desplegar y configurar <b>Virtual Machine Scale Sets</b> (VMSS): escalado horizontal automático/manual; orquestación <b>Uniform</b> (idénticas) o <b>Flexible</b> (mezcla); se combina con Load Balancer."
+          ],
+          notes:[
+            "SLA: 1 VM con discos Premium/Ultra = <b>99.9%</b> · Availability Set = <b>99.95%</b> · 2+ VMs en distintas Availability Zones = <b>99.99%</b>.",
+            "El disco temporal NO persiste: nunca guardes datos importantes ahí.",
+            "Un availability set solo se asigna al crear la VM; no se añade una VM existente."
+          ],
+          verified:"Verificado: SLA for Virtual Machines · Availability options · Encryption at host"
+        },
+        {
+          h:"Aprovisionar y gestionar contenedores", ref:"3.3",
+          points:[
+            "<b>ACR (Azure Container Registry)</b>: registro privado de imágenes Docker. SKUs Basic / Standard / <b>Premium</b> (geo-replicación, red privada, cifrado con clave propia). Acceso por Entra ID + RBAC; ACR Tasks recompila en cada commit.",
+            "<b>ACI (Container Instances)</b>: contenedores <b>serverless</b> rápidos, sin orquestación; ideal para tareas puntuales/burst. Linux y Windows.",
+            "<b>Container Apps (ACA)</b>: contenedores serverless con escalado (incluso a <b>0</b>), ingress y microservicios, sobre Kubernetes + KEDA gestionado (sin administrar el clúster).",
+            "Gestionar tamaño y escalado: vCPU/memoria por contenedor y reglas de escala en Container Apps."
+          ],
+          notes:[
+            "ACI = simple y efímero · ACA = producción serverless con autoescalado · AKS (no central en AZ-104) = control total de Kubernetes.",
+            "Para acceso privado por red y cifrado con clave propia en ACR necesitas el plan <b>Premium</b>."
+          ],
+          verified:"Verificado: Container Instances · Container Apps · Container Registry"
+        },
+        {
+          h:"Crear y configurar Azure App Service", ref:"3.4",
+          points:[
+            "<b>App Service Plan</b>: define región, SKU/tier y recursos de cómputo. Tiers: Free/Shared, Basic, Standard, Premium, Isolated. Pagas el plan, no la app.",
+            "Configurar <b>escalado</b>: vertical (cambiar de plan = scale up) y horizontal (más instancias = scale out, manual o autoscale).",
+            "Crear una App Service (código o contenedor). El <b>nombre es único a nivel global</b> (<code>*.azurewebsites.net</code>).",
+            "Configurar <b>certificados y TLS</b> para cifrar el tráfico.",
+            "Mapear un <b>dominio DNS personalizado</b> existente (o comprarlo) — no olvides el certificado.",
+            "Configurar <b>backup</b>: automáticos (cada hora, retención 30 días fija) vs custom (configurables, storage propio, descargables).",
+            "Configurar <b>networking</b>: la IP es pública → restringe con private endpoints, App Gateway/Front Door, access restrictions, VNet integration (salida).",
+            "Configurar <b>deployment slots</b>: entornos (ej. staging) con <b>swap</b> a producción sin downtime (desde tier Standard)."
+          ],
+          notes:[
+            "Autoscale y deployment slots requieren al menos el tier <b>Standard</b>.",
+            "El swap de slots permite warm-up, reduciendo el downtime a casi cero, y se puede revertir con otro swap."
+          ],
+          verified:"Verificado: App Service plans · Deployment slots · Back up your app (auto vs custom)"
+        }
+      ],
+      questions:[
+        {q:"Quieres un SLA de 99.99% para tu aplicación en VMs. ¿Qué configuración necesitas?",
+         opts:["Una sola VM con Premium SSD","Availability Set","2+ VMs en distintas Availability Zones","VMSS con 1 instancia"],a:2,
+         why:"El SLA 99.99% requiere 2 o más VMs repartidas en distintas Availability Zones. Un Availability Set da 99.95% y una sola VM con discos premium da 99.9%."},
+        {q:"Despliegas una plantilla ARM en modo Complete sobre un RG que tiene recursos NO incluidos en la plantilla. ¿Qué pasa?",
+         opts:["Se ignoran","Se eliminan los no incluidos","Falla el despliegue","Se duplican"],a:1,
+         why:"El modo Complete elimina del grupo los recursos que no estén definidos en la plantilla. El modo Incremental (default) los conservaría."},
+        {q:"Necesitas probar una versión nueva en producción y poder revertir al instante sin downtime. ¿Qué función de App Service usas?",
+         opts:["Scale out","Deployment slots con swap","Dominio personalizado","Backup"],a:1,
+         why:"Los deployment slots permiten desplegar a staging y hacer swap a producción sin downtime, revirtiendo con otro swap. Requiere tier Standard o superior."}
+      ]
+    },
+
+    /* ───────────────────────── DOMINIO 4 ───────────────────────── */
+    {
+      id:"d4", n:"04", wpct:48,
+      title:"Implementar y gestionar redes virtuales",
+      weight:"15 – 20%",
+      analogy:"Tu terreno conocido: la VNet es el cableado estructurado del edificio, las subnets son las VLANs, los NSG son las reglas del firewall por puerto, el peering es el trunk entre switches y las UDR son rutas estáticas en el router.",
+      objectives:[
+        {
+          h:"Configurar y gestionar redes virtuales", ref:"4.1",
+          points:[
+            "<b>VNet y subnets</b>: red privada con su espacio CIDR, particionada en subredes con rangos que no se solapan. El rango más pequeño es <b>/29</b>. Azure reserva <b>5 IPs por subnet</b> (las 4 primeras + la última).",
+            "<b>VNet peering</b>: conecta dos VNets por el backbone de Azure (misma región o global). <b>No es transitivo</b> y <b>no es bidireccional automático</b> (configúralo en ambos lados); los CIDR no pueden solaparse.",
+            "<b>IP públicas</b>: SKU <b>Standard</b> (estándar actual: estática, segura por defecto, soporta zonas). El SKU <b>Basic</b> se retiró el 30 sep 2025 — ya no se crean nuevas y deben migrarse a Standard.",
+            "<b>UDR (User-Defined Routes)</b>: rutas estáticas que anulan el enrutamiento del sistema (ej. forzar el tráfico por un firewall/NVA). Next hop: virtual appliance, gateway, VNet, internet o ninguno.",
+            "<b>Troubleshooting</b> de conectividad: effective routes, IP flow verify, next hop."
+          ],
+          notes:[
+            "El peering no es transitivo: si A↔B y B↔C, A no llega a C salvo topología hub-and-spoke con gateway transit o UDR a través de un NVA.",
+            "Solo puedes redimensionar el rango de una subnet si el nuevo rango sigue incluyendo todas las IPs en uso."
+          ],
+          verified:"Verificado: VNet peering · Private IP addresses · User-defined routes"
+        },
+        {
+          h:"Acceso seguro a redes virtuales", ref:"4.2",
+          points:[
+            "<b>NSG (Network Security Group)</b>: reglas allow/deny evaluadas por <b>prioridad 100–4096</b> (menor número primero); la primera coincidencia gana. Se asocia a subnet o a NIC.",
+            "<b>ASG (Application Security Group)</b>: agrupa NICs por rol lógico (ej. 'Web', 'BD') para usarlas en reglas NSG sin manejar IPs estáticas.",
+            "Evaluar reglas efectivas: si un NSG aplica en subnet y en NIC, ambos se evalúan.",
+            "<b>Azure Bastion</b>: RDP/SSH seguro a las VMs desde el portal (HTTPS 443) sin exponer 3389/22 ni IP pública. Requiere una subred llamada exactamente <code>AzureBastionSubnet</code>.",
+            "<b>Service endpoints</b>: la subnet se identifica ante el PaaS, pero el servicio conserva su IP pública; aplican a TODO el servicio. Gratis.",
+            "<b>Private endpoints</b> (Private Link): NIC con <b>IP privada</b> en tu subnet mapeada a un recurso específico; permite deshabilitar el acceso público y llega desde on-premises (VPN/ExpressRoute). De pago, requiere DNS."
+          ],
+          notes:[
+            "Microsoft recomienda <b>Private Endpoints</b> sobre Service Endpoints: acceso privado real, desde on-premises y protección contra exfiltración.",
+            "Regla mental: '¿acceso privado desde on-premises' o 'deshabilitar el acceso público a una cuenta de storage'? → Private Endpoint."
+          ],
+          verified:"Verificado: Network security groups · Azure Bastion · Service vs Private Endpoints"
+        },
+        {
+          h:"Resolución de nombres y balanceo de carga", ref:"4.3",
+          points:[
+            "<b>Azure DNS</b>: zonas <b>públicas</b> (dominios de internet) y <b>Private DNS zones</b> (resolución por nombre dentro de las VNets, con vínculo de red y auto-registro). Registro <b>A</b> → IP; <b>CNAME</b> → otro dominio.",
+            "<b>Azure Load Balancer (L4)</b>: balanceo <b>TCP/UDP</b>, público o interno. Es pass-through: <b>NO termina TLS/HTTPS</b> ni inspecciona el contenido. Componentes: frontend IP, backend pool, health probes, reglas.",
+            "<b>Troubleshooting</b> de balanceo: si un health probe falla, el LB deja de enviar tráfico a esa instancia.",
+            "Comparar con capa 7: <b>Application Gateway</b> (L7, TLS offload, ruteo por URL, WAF, afinidad de sesión, regional) y <b>Front Door</b> (L7 global por latencia); <b>Traffic Manager</b> enruta a nivel DNS por geografía/latencia."
+          ],
+          notes:[
+            "Load Balancer = capa 4 (IP:puerto). Application Gateway = capa 7 (HTTP, path-based, WAF). El LB NO hace HTTPS — esa es trampa frecuente.",
+            "Distinguir global: <b>latencia → Front Door</b> · <b>geografía/residencia de datos → Traffic Manager</b>."
+          ],
+          verified:"Verificado: Azure DNS · Load balancing options · Application Gateway L4 vs L7"
+        }
+      ],
+      questions:[
+        {q:"Tienes peering A↔B y B↔C. ¿La VNet A se comunica con C automáticamente?",
+         opts:["Sí, el peering es transitivo","No, el peering no es transitivo","Solo en la misma región","Solo con un NSG"],a:1,
+         why:"El VNet peering no es transitivo. Para que A llegue a C necesitas peering directo, o una topología hub-and-spoke con gateway transit / UDR a través de un NVA."},
+        {q:"Un NSG tiene una regla Allow (prioridad 200) y una Deny (prioridad 100) para el mismo tráfico. ¿Cuál se aplica?",
+         opts:["Allow, por ser más permisiva","Deny, por menor número de prioridad","Ninguna","Ambas, se combinan"],a:1,
+         why:"Menor número = mayor prioridad. La regla Deny (100) se evalúa antes que la Allow (200) y gana, bloqueando el tráfico."},
+        {q:"Necesitas que un Azure SQL sea accesible por una IP PRIVADA dentro de tu subnet y poder cerrar su acceso público. ¿Qué usas?",
+         opts:["Service endpoint","Private endpoint","NSG","Bastion"],a:1,
+         why:"Un private endpoint crea una NIC con IP privada de tu VNet mapeada al recurso y permite deshabilitar el acceso público. Un service endpoint solo identifica la subnet ante el PaaS, que conserva su IP pública."}
+      ]
+    },
+
+    /* ───────────────────────── DOMINIO 5 ───────────────────────── */
+    {
+      id:"d5", n:"05", wpct:30,
+      title:"Monitorear y mantener recursos de Azure",
+      weight:"10 – 15%",
+      analogy:"Las cámaras y el respaldo del edificio: Monitor vigila y avisa cuando algo se sale de rango, Backup guarda copias para recuperar en el tiempo, y Site Recovery te muda a otra sede si la principal cae.",
+      objectives:[
+        {
+          h:"Monitorear recursos con Azure Monitor", ref:"5.1",
+          points:[
+            "<b>Interpretar métricas</b>: datos numéricos en tiempo casi real (CPU, IOPS, red). Muestran síntomas, no causas → correlaciona con logs.",
+            "<b>Configurar logs</b>: los <b>diagnostic settings</b> envían logs y métricas de un recurso a un <b>Log Analytics workspace</b>, Storage o Event Hub. Sin ellos, el recurso no manda sus logs.",
+            "<b>Consultar y analizar logs</b> con <b>KQL (Kusto Query Language)</b> en el Log Analytics workspace.",
+            "<b>Alertas</b>: regla (condición) + <b>action group</b> (qué hacer: email, SMS, webhook, runbook) + <b>alert processing rules</b> (lógica extra, ej. solo en cierto horario).",
+            "<b>Insights</b>: vistas preconfiguradas de VM, Storage y Network.",
+            "<b>Network Watcher</b> y <b>Connection Monitor</b>: diagnóstico de red (IP flow verify, next hop, topology, packet capture, monitoreo continuo)."
+          ],
+          notes:[
+            "Metrics ≈ tiempo real y barato; Logs = histórico, flexible, se consulta con KQL (puede tener algo de latencia).",
+            "Si una alerta no notifica, lo que suele faltar es el <b>action group</b>: la regla detecta, el action group avisa."
+          ],
+          verified:"Verificado: Azure Monitor metrics/logs · Alerts & action groups · Network Watcher"
+        },
+        {
+          h:"Implementar backup y recuperación", ref:"5.2",
+          points:[
+            "<b>Recovery Services vault</b>: respaldo de VMs de Azure, Azure Files, SQL en VM y cargas on-premises (MARS/MABS); también aloja Azure Site Recovery.",
+            "<b>Backup vault</b>: respaldo de cargas más nuevas (Azure Disks, Blobs, bases de datos PostgreSQL/MySQL). Es un almacén distinto del Recovery Services vault.",
+            "<b>Backup policy</b>: define frecuencia y retención de las copias.",
+            "<b>Operaciones de backup/restore</b> con Azure Backup: restauración point-in-time; buena práctica = restaurar a un recurso nuevo, verificar y luego reemplazar.",
+            "<b>Azure Site Recovery (ASR)</b>: replica VMs a una región secundaria, lista para arrancar (failover) ante un desastre. No es lo mismo que backup.",
+            "<b>Failover</b> a la región secundaria con Site Recovery, incluido el <b>test failover</b> (sin afectar producción).",
+            "Configurar e interpretar <b>reportes y alertas</b> de los backups."
+          ],
+          notes:[
+            "Backup = recuperar datos/VM en el tiempo. Site Recovery = continuidad: levantar la carga en otra región. Un mismo Recovery Services vault sirve para ambos, pero son funciones distintas.",
+            "Regla mental: 'dónde se guardan los respaldos' → vault; 'el servicio que respalda' → Azure Backup."
+          ],
+          verified:"Verificado: Recovery Services vault · Backup vault · Azure Site Recovery"
+        }
+      ],
+      questions:[
+        {q:"Necesitas consultar el histórico de eventos de varios recursos con un lenguaje de consulta. ¿Dónde y con qué?",
+         opts:["Metrics con PowerShell","Log Analytics workspace con KQL","Activity Log con Bash","Service Health con JSON"],a:1,
+         why:"Los logs se centralizan en un Log Analytics workspace y se consultan con KQL. Las métricas son numéricas y de corto plazo, no para consultas estructuradas históricas."},
+        {q:"Ante un desastre regional, quieres que tus VMs sigan funcionando en otra región de Azure. ¿Qué servicio usas?",
+         opts:["Azure Backup","Azure Site Recovery","Snapshots de disco","GRS"],a:1,
+         why:"Azure Site Recovery replica y hace failover de las VMs a una región secundaria (continuidad). Backup recupera datos pero no levanta la carga en otra región."},
+        {q:"Configuraste una alerta pero no llega ningún email. ¿Qué pieza probablemente falta?",
+         opts:["Un diagnostic setting","Un action group con notificación","Un private endpoint","Una stored access policy"],a:1,
+         why:"La regla de alerta detecta la condición, pero quién recibe la notificación lo define el action group (email/SMS/webhook). Sin él, la alerta se dispara pero no notifica."}
+      ]
+    }
+  ]
+};
+
+/* ───────────────────────── RENDER ───────────────────────── */
+const D = window.AZ104;
+
+/* exam spec plate */
+document.getElementById('plate').innerHTML = D.meta.map(c =>
+  `<div class="cell"><div class="k">${c.k}</div><div class="v">${c.v}<small>${c.s}</small></div></div>`
+).join('');
+
+/* weight map */
+document.getElementById('weightmap').innerHTML = D.domains.map(d =>
+  `<a class="wrow" href="#${d.id}">
+     <span class="wn">${d.n}</span>
+     <span class="wbar"><span class="fill" style="width:${d.wpct}%"></span>
+       <span class="lbl"><span class="t">${d.title}</span><span class="p">${d.weight}</span></span>
+     </span>
+   </a>`
+).join('');
+
+/* sticky nav */
+const nav = document.getElementById('nav');
+D.domains.forEach((d,i) => {
+  const b = document.createElement('button');
+  b.className = 'navbtn' + (i===0 ? ' on' : '');
+  b.dataset.target = d.id;
+  b.textContent = d.n + ' · ' + d.title.split(' ').slice(0,2).join(' ');
+  b.onclick = () => document.getElementById(d.id).scrollIntoView({behavior:'smooth'});
+  nav.appendChild(b);
+});
+
+/* domains */
+const main = document.getElementById('main');
+const esc = s => s; // content is trusted (authored), kept verbatim
+D.domains.forEach(d => {
+  const objs = d.objectives.map(o => {
+    const pts = o.points.map(p => `<li>${p}</li>`).join('');
+    const note = (o.notes && o.notes.length)
+      ? `<div class="note"><div class="nlbl">Trampas y matices del examen</div><ul>${o.notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>`
+      : '';
+    const ver = o.verified ? `<div class="verified">${o.verified}</div>` : '';
+    return `<div class="obj">
+      <div class="objhead"><span class="ports"><i></i><i></i><i></i></span>
+        <h3>${o.h}</h3><span class="ref">obj ${o.ref}</span></div>
+      <div class="objbody"><ul class="pts">${pts}</ul>${note}${ver}</div>
+    </div>`;
+  }).join('');
+
+  const quiz = `<div class="quiz">
+    <div class="quizhead"><span class="left">Autoevaluación</span>
+      <span class="score" id="score-${d.id}">0 / ${d.questions.length}</span></div>
+    ${d.questions.map((q,qi) => {
+      const opts = q.opts.map((o,oi) =>
+        `<button class="opt" data-d="${d.id}" data-q="${qi}" data-o="${oi}">
+           <span class="mk">${String.fromCharCode(65+oi)}</span><span>${o}</span></button>`).join('');
+      return `<div class="q"><div class="qtext"><span class="qn">Q${qi+1}</span>${q.q}</div>
+        ${opts}<div class="expl" id="ex-${d.id}-${qi}"><b>Respuesta — ${q.opts[q.a]}.</b> ${q.why}</div></div>`;
+    }).join('')}
+  </div>`;
+
+  const el = document.createElement('section');
+  el.className = 'domain';
+  el.id = d.id;
+  el.innerHTML =
+    `<div class="dhead">
+       <div class="dnum">${d.n}<small>ÁREA</small></div>
+       <div class="dmeta">
+         <div class="dtitle">${d.title}</div>
+         <span class="dweight"><span class="dot"></span>${d.weight} del examen · ${d.objectives.length} objetivos</span>
+         <div class="analogy"><b>Analogía de infraestructura</b>${d.analogy}</div>
+       </div>
+     </div>${objs}${quiz}`;
+  main.appendChild(el);
+});
+
+/* quiz logic with per-domain score */
+const answers = {}, scored = {}, correctCount = {};
+D.domains.forEach(d => { correctCount[d.id]=0; d.questions.forEach((q,qi)=>answers[d.id+'-'+qi]=q.a); });
+document.querySelectorAll('.opt').forEach(btn => {
+  btn.onclick = () => {
+    const di = btn.dataset.d, qi = btn.dataset.q, oi = +btn.dataset.o;
+    const key = di+'-'+qi;
+    if (scored[key]) return;
+    scored[key] = true;
+    const correct = answers[key];
+    document.querySelectorAll(`.opt[data-d="${di}"][data-q="${qi}"]`).forEach(b => {
+      b.disabled = true;
+      if (+b.dataset.o === correct) b.classList.add('correct');
+    });
+    if (oi !== correct) btn.classList.add('wrong');
+    else correctCount[di]++;
+    document.getElementById(`ex-${di}-${qi}`).classList.add('show');
+    const total = D.domains.find(x=>x.id===di).questions.length;
+    document.getElementById('score-'+di).textContent = correctCount[di] + ' / ' + total;
+  };
+});
+
+/* scrollspy */
+const navbtns = [...document.querySelectorAll('.navbtn')];
+const obs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (e.isIntersecting) {
+      const idx = D.domains.findIndex(x => x.id === e.target.id);
+      navbtns.forEach((b,i) => b.classList.toggle('on', i===idx));
+    }
+  });
+}, {rootMargin:'-15% 0px -75% 0px'});
+D.domains.forEach(d => obs.observe(document.getElementById(d.id)));
+
+/* progress rail */
+const prog = document.getElementById('prog');
+const onScroll = () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  prog.style.width = pct + '%';
+};
+addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+</script>
+</body>
+</html>
